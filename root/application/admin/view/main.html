@@ -1,0 +1,110 @@
+<div class="layui-card layui-bg-gray display-none">
+    <div class="layui-card-header layui-anim layui-anim-fadein notselect" style="padding: 0px !important;">
+        <div class="flex-container" id="tab-index"></div>
+    </div>
+</div>
+<div class="layui-card layui-bg-gray">
+    {block name='style'}{/block}
+    {notempty name='title'}
+    <div class="layui-card-header layui-anim layui-anim-fadein notselect">
+        <span class="layui-icon layui-icon-next font-s10 color-desc margin-right-5"></span>{$title|default=''}
+        <div class="pull-right">{block name='button'}{/block}</div>
+    </div>
+    {/notempty}
+    <div class="layui-card-body layui-anim layui-anim-upbit">{block name='content'}{/block}</div>
+    {block name='script'}{/block}
+</div>
+<style>
+    .flex-container {
+        display: flex;
+        flex-wrap: nowrap;
+        height: 100%;
+        overflow-x: auto;
+    }
+
+    .flex-container>div {
+        /* width: 100px; */
+        padding: 0px 9px 0px 2px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .flex-container>div.active {
+        background-color: #009688;
+        color: white;
+    }
+
+    .data-tab-close:hover {
+        color: red;
+    }
+
+    .layui-layer-page {
+        max-height: 90%;
+        overflow: auto;
+    }
+</style>
+<script>
+    $(function () {
+
+        init_tab_index();
+
+        function init_tab_index() {
+            var html = "";
+
+            $.tab.block.forEach(element => {
+                const isActive = element.active
+                html += `<div class="${isActive ? 'active' : ""} " data-target-tips="${element.title}" data-open="${element.url}" data-menu-node="${element.menu_node}">
+                    <span class="nav-text padding-left-5">${element.title}</span>
+                    <span class="nav-icon padding-left-5 layui-icon layui-icon-close data-tab-close" data-tab-close="${element.url}"></span>
+                    </div>`;
+            });
+
+            $("#tab-index").html(html);
+            jump_tab();
+        }
+
+        function jump_tab() {
+
+            if (document.querySelector("#tab-index .active") != null && document.querySelector("#tab-index").scrollWidth && document.querySelector("#tab-index").clientWidth) {
+                let element_active = document.querySelector("#tab-index .active").offsetLeft;
+                let scroll_width = document.querySelector("#tab-index").scrollWidth;
+                let client_width = document.querySelector("#tab-index").clientWidth;
+                
+                if (scroll_width > client_width) {
+                    if (element_active > (client_width - 30)) {
+                        document.querySelector("#tab-index").scroll(element_active, 1)
+                    }
+                }
+            }
+
+        }
+
+        $(".data-tab-close").on("click", function () {
+            const url = $(this).attr('data-tab-close');
+            let index = $.tab.remove(url);
+            // init_tab_index();
+
+            if (index != -1) {
+                let tab_item = document.querySelector('#tab-index');
+
+                let is_active = tab_item.children[index].classList.contains('active');
+
+                tab_item.children[index].remove();
+
+                if (is_active && $.tab.block.length > 0) {
+                    tab_item.children[$.tab.block.length - 1].click()
+                }
+            }
+
+            jump_tab();
+
+
+            // if($.tab.block.length > 0){
+            //     var tab = document.querySelector('#tab-index').children[$.tab.block.length - 1].click();
+            // }
+
+            // $.form.reload();
+        });
+
+    });
+</script>

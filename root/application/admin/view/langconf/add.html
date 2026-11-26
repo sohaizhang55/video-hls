@@ -1,0 +1,52 @@
+<form class="layui-form layui-card" action="{:request()->url()}" enctype="application/x-www-form-urlencoded"
+    data-auto="true" method="post" autocomplete="off">
+    <div class="layui-card-body">
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">唯一索引（value）</label>
+            <div class="layui-input-block">
+                {if isset($row) and isset($row.value)}
+                <input value="{$row.value | default=''}" name="value"
+                    placeholder="请输入value" class="layui-input" readonly>
+                {else}
+                <input name="value" required placeholder="请输入value" class="layui-input">
+                {/if}
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">名称</label>
+            <div class="layui-input-block">
+                {if isset($row) and isset($row.name_s)}
+                <input value="{$row.name_s | default=''}" name="name_s" required
+                    placeholder="请输入名称" class="layui-input">
+                {else}
+                <input name="name_s" required placeholder="请输入名称" class="layui-input">
+                {/if}
+            </div>
+        </div>  
+
+        <div class="layui-form-item" data-storage-type="qiniu">
+            <label class="layui-form-label">是否显示</label>
+            <div class="layui-input-block">
+                <label class="think-radio">
+                    {foreach ['1' => "是",'0' => "否"] as $key => $val}
+                    <input  type="radio" name="is_show" value="{$key}" {if isset($row) and isset($row.is_show) == $key} checked {/if} lay-ignore>{$val}
+                    {/foreach}
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="hr-line-dashed"></div>
+    {:token()}
+    {notempty name='row.id'}<input type='hidden' value='{$row.id}' name='id'>{/notempty}
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>提交</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-close>取消</button>
+    </div>
+</form>
+
+<!-- <script>window.form.render();</script> -->

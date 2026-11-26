@@ -1,0 +1,66 @@
+{extend name='main'}
+
+{block name="button"}
+
+
+<button data-modal='{:url("langconf/add")}' data-title="添加" class='layui-btn'>添加</button>
+
+{/block}
+
+{block name="content"}
+
+<div class="think-box-shadow">
+    <table class="layui-table margin-top-15" lay-filter="tab" lay-skin="line">
+        {notempty name='list'}
+        <thead>
+            <tr>
+                <th lay-data="{field:'id',width:80}" class='text-left nowrap'>ID</th>
+                <th lay-data="{field:'value',width:200}" class='text-left nowrap'>Value (Lang code)</th>
+                <th lay-data="{field:'name_s'}" class='text-left nowrap'>名称</th>
+                <th lay-data="{field:'is_show',width:80}" class='text-left nowrap'>是否显示</th>
+                <th lay-data="{field:'edit',width:215,fixed: 'right'}" class='text-left nowrap'>操作</th>
+            </tr>
+        </thead>
+        {/notempty}
+        <tbody>
+            {foreach $list as $key=>$vo}
+            
+            <tr>
+                <td class='text-left'>
+                    {$vo.id}
+                </td>
+                <td class='text-left'>
+                    {$vo.value}
+                </td>
+                <td class='text-left nowrap'>{$vo.name_s}</td>
+                <td class='text-left'>
+                    {$vo.is_show == 1 ? "是" : "否"}
+                </td>
+                <td>
+                    <a data-dbclick class="layui-btn layui-btn-xs" data-title="编辑"
+                        data-modal='{:url("langconf/add")}?id={$vo.id}'>编辑</a>
+                </td>
+            </tr>
+            {/foreach}
+        </tbody>
+    </table>
+    <!-- {empty name='list'}<span class="notdata">没有记录哦</span>{else}{$pagehtml|raw|default=''}{/empty} -->
+
+    <script>
+        $(function () {
+            $('.layui-btn-xs').css('margin', 1)
+        })
+        var table = layui.table;
+        //转换静态表格
+        var limit = Number('{$Think.get.limit}');
+        if (limit == 0) limit = 20;
+        table.init('tab', {
+            cellMinWidth: 110,
+            skin: 'line,row',
+            size: 'lg',
+            limit: limit
+        });
+    </script>
+
+</div>
+{/block}

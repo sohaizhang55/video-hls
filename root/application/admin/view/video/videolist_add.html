@@ -1,0 +1,164 @@
+<form class="layui-form layui-card" action="{:request()->url()}" data-auto="true" method="post" autocomplete="off">
+    <div class="layui-card-body">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">名称</label>
+            <div class="layui-input-block">
+                <input name="name" required value="{:array_val($row, 'name')}" placeholder="名称" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">类型</label>
+            <div class="layui-input-block">
+                <select name="lx" lay-verify="required" {if array_val($row , "lx")} disabled {/if}>
+                    {foreach $videolist_lx_name as $key => $vo} 
+                        <option value="{$key}" {if array_val($row, 'lx')== $key} selected {/if} >
+                            {$vo}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">视频分类</label>
+            <div class="layui-input-block">
+                {foreach $videolist_type_name as $key=>$vo} 
+                    <input type="checkbox"  {if in_array($key, ($row.type ?? []) , 0) == 1}  checked="true" {/if} name="type[]" value="{$key}" title="{$vo}"/>
+                {/foreach}
+            </div>
+        </div>
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">视频地区</label>
+            <div class="layui-input-block">
+                {foreach $videolist_adddd_name as $key=>$vo} 
+                    <input type="checkbox"  {if in_array($key, ($row.adddd ?? []) , 0) == 1}  checked="true" {/if} name="adddd[]" value="{$key}" title="{$vo}"/>
+                {/foreach}
+            </div>
+        </div>
+       
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">年份</label>
+            <div class="layui-input-block">
+                <input name="yearq" required value="{:array_val($row, 'yearq')}" placeholder="年份" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">缩略图</label>
+            <div class="layui-input-block">
+                <input type="text" name="img" onchange="$(this).nextAll('img').first().attr('src', this.dataset.fullurl)" value="{$row['img'] | default=''}" class="layui-input margin-bottom-10">
+                <img alt="icon" data-tips-image style="height:auto;max-height:82px;min-width:82px" src="{:get_filesystem_domain()}{$row['img'] | default=''}"/>
+                <a class="margin-left-10" data-file="btn" data-type="ico,png,jpg,jpeg" data-field="img">上传图片</a>
+             </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">简介</label>
+            <div class="layui-input-block">
+                <input value="{$row.text | default=''}" name="text" required
+                    placeholder="请输入简介" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">剧情介绍</label>
+            <div class="layui-input-block">
+                <textarea name="story" cols="30" rows="10" placeholder="剧情介绍"
+                class="layui-textarea">{$row.story | default=''}</textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">描述</label>
+            <div class="layui-input-block">
+                <textarea name="info" cols="30" rows="10" placeholder="请输入描述"
+                class="layui-textarea cke">{$row.info | default=''}</textarea>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">总集数</label>
+            <div class="layui-input-block">
+                <input name="sum" required value="{:array_val($row, 'sum')}" placeholder="总集数" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">收藏数</label>
+            <div class="layui-input-block">
+                <input name="follow" value="{:array_val($row, 'follow') ?? 0}" placeholder="收藏数" class="layui-input" disabled>
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">收藏数-调整</label>
+            <div class="layui-input-block">
+                <input name="follow_adjust" required value="{:array_val($row, 'follow_adjust')}" placeholder="收藏数-调整" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">是否推荐</label>
+            <div class="layui-input-block">
+                <div class="layui-form">
+                    {foreach $videolist_ishot_name as $key => $vo}
+                    <input type="radio" name="ishot" value="{$key}" title="{$vo}" {if ($row['ishot'] ?? 2) == $key} checked {/if}>
+                    {/foreach}
+                  </div>
+            </div>
+        </div>
+       
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <select name='status' class='layui-select full-width' required lay-ignore>
+                    {foreach $status_name as $key => $vo} 
+                        <option value="{$key}" {if array_val($row, 'status')== $key} selected {/if} >
+                            {$vo}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">语言</label>
+            <div class="layui-input-block">
+                <select name='lang' class='layui-select full-width' required lay-ignore>
+                    {foreach $langlist as $key => $vo}
+                    <option value="{$vo['value']}" {if array_val($row, 'lang')== $vo['value']} selected {/if}>{$vo.value}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        {:token()}
+        <input type="hidden" name="id" value="{:array_val($row, 'id')}"></input>
+
+    </div>
+
+    <div class="hr-line-dashed"></div>
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>提交</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-close>取消</button>
+    </div>
+
+    <script>window.form.render();</script>
+
+</form>
+<script>
+    require(['ckeditor' , 'angular'] , function(){
+
+        var allEditors = document.querySelectorAll('.cke');
+
+        for (var i = 0; i < allEditors.length; ++i) {
+            window.createEditor(allEditors[i] ,{height:180});
+        }
+
+    });
+</script>

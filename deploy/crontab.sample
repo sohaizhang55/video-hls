@@ -1,0 +1,7 @@
+# 用运行 PHP 的用户执行 crontab -e 加入（/path/to/video-hls 换成项目实际路径）
+# 每分钟检查一次常驻任务（xtask:start、TaskM3u8），不在就拉起
+*/1 * * * * python /path/to/video-hls/tools/cron_check_script.py >> /dev/null 2>> /path/to/video-hls/logs/cron_check_script_err.log
+# 每天清理过期日志
+0 0 * * * python /path/to/video-hls/tools/clear_logs.py >> /dev/null 2>> /path/to/video-hls/logs/clear_logs_err.log
+# 每天切分 nginx 日志
+0 0 * * * python /path/to/video-hls/tools/cut_nginx_log.py >> /dev/null 2>> /path/to/video-hls/logs/cut_nginx_log_err.log

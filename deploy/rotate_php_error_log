@@ -1,0 +1,6 @@
+/path/to/video-hls/logs/php_error.log {
+    daily
+    rotate 3
+    missingok
+    notifempty
+}

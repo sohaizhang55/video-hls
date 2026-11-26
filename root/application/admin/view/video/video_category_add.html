@@ -1,0 +1,68 @@
+<form class="layui-form layui-card" action="{:request()->url()}" data-auto="true" method="post" autocomplete="off">
+    <div class="layui-card-body">
+
+        {foreach $langlist as $key => $vo}
+        <div class="layui-form-item">
+            <label class="layui-form-label">名称[{$vo.value}]</label>
+            <div class="layui-input-block">
+                {if isset($row) and isset($row.name)}
+                <input value="{$row.name[$vo.value] | default=''}" name="name[{$vo.value}]" required
+                    placeholder="请输入名称[{$vo.value}]" class="layui-input">
+                {else}
+                <input name="name[{$vo.value}]" required placeholder="请输入名称[{$vo.value}]" value="" class="layui-input">
+                {/if}
+            </div>
+        </div>
+        {/foreach}
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">父级ID</label>
+            <div class="layui-input-block">
+                <input name="pid" required value="{:array_val($row, 'pid')}"placeholder="父级ID" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">排序</label>
+            <div class="layui-input-block">
+                <input name="sort" required value="{:array_val($row, 'sort')}"placeholder="排序" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <select name='status' class='layui-select full-width' required lay-ignore>
+                    {foreach $status_name as $key => $vo} 
+                        <option value="{$key}" {if array_val($row, 'status')== $key} selected {/if} >
+                            {$vo}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        {:token()}
+        <input type="hidden" name="id" value="{:array_val($row, 'id')}"></input>
+
+    </div>
+
+    <div class="hr-line-dashed"></div>
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>提交</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-close>取消</button>
+    </div>
+
+    <script>window.form.render();</script>
+
+</form>
+<script>
+    require(['ckeditor' , 'angular'] , function(){
+
+        var allEditors = document.querySelectorAll('.cke');
+
+        for (var i = 0; i < allEditors.length; ++i) {
+            window.createEditor(allEditors[i] ,{height:180});
+        }
+
+    });
+</script>

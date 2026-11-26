@@ -1,0 +1,125 @@
+{extend name='main'}
+
+{block name="button"}
+
+<button data-modal='{:url("video_add")}?pid={$pid}' data-title="添加" class='layui-btn'>添加</button>
+
+{/block}
+
+{block name="content"}
+
+<div class="think-box-shadow">
+    <fieldset>
+        <legend>条件搜索</legend>
+        <form class="layui-form layui-form-pane form-search" action="{:request()->url()}" onsubmit="return false" method="get" autocomplete="off">
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">ID</label>
+                <div class="layui-input-inline">
+                    <input name="id" value="{$Think.get.id|default=''}" placeholder="id" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-inline">
+                    <input name="name" value="{$Think.get.name|default=''}" placeholder="请输入名称" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">视频ID</label>
+                <div class="layui-input-inline">
+                    <input name="pid" value="{$Think.get.pid|default=''}" placeholder="pid" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">创建时间</label>
+                <div class="layui-input-inline">
+                    <input data-date-range name="addtime" value="{$Think.get.addtime|default=''}" placeholder="请选择时间" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <button class="layui-btn layui-btn-primary"><i class="layui-icon">&#xe615;</i> 搜 索</button>
+                </div>
+            </div>
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <a data-dbclick class="layui-btn layui-btn-primary" data-title="重置" 
+                        data-open="{:url('')}">重置</a>
+                </div>
+            </div>
+        </form>
+    </fieldset>
+    <script>form.render()</script> 
+
+    <table class="layui-table margin-top-15" lay-filter="tab" lay-skin="line">
+        {notempty name='list'}
+        <thead>
+            <tr>
+                <th lay-data="{field:'id'}" class='text-left nowrap'>ID</th>
+                <th lay-data="{field:'pid'}" class='text-left nowrap'>影片ID</th>
+                <th lay-data="{field:'name'}" class='text-left nowrap'>名称</th>
+                <th lay-data="{field:'status'}" class='text-left nowrap'>状态</th>
+                <th lay-data="{field:'weigh'}" class='text-left nowrap'>权重</th>
+                <th lay-data="{field:'videourl'}" class='text-left nowrap'>视频Url</th>
+                <th lay-data="{field:'m3u8_url'}" class='text-left nowrap'>解码后url</th>
+                <th lay-data="{field:'create_ts'}" class='text-left nowrap'>创建时间</th> 
+                <th lay-data="{field:'edit',width:215,fixed: 'right'}" class='text-left nowrap'>操作</th>
+            </tr>
+        </thead>
+        {/notempty}
+        <tbody>
+            {foreach $list as $key=>$vo}
+            
+            <tr data-dbclick>
+                <td class='text-left'>
+                    {$vo.id}
+                </td>
+                <td class='text-left'>
+                    {$vo.pid}
+                </td>
+                <td class='text-left'>
+                    {$vo.name | default=""}
+                </td>
+                <td class='text-left'>
+                    {$status_name[$vo.status] | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.weigh | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.videourl | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.m3u8_url | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.addtime|format_datetime}
+                </td>
+                <td>
+                    <a data-dbclick class="layui-btn layui-btn-xs" data-title="编辑"
+                        data-modal='{:url("video_add")}?id={$vo.id}&pid={$vo.pid}'>编辑</a>
+                </td>
+            </tr>
+            {/foreach}
+        </tbody>
+    </table>
+    {empty name='list'}<span class="notdata">没有记录哦</span>{else}{$pagehtml|raw|default=''}{/empty}
+
+    <script>
+        $(function () {
+            $('.layui-btn-xs').css('margin', 1)
+        })
+        var table = layui.table;
+        //转换静态表格
+        var limit = Number('{$Think.get.limit}');
+        if (limit == 0) limit = 20;
+        table.init('tab', {
+            cellMinWidth: 110,
+            skin: 'line,row',
+            size: 'lg',
+            limit: limit
+        });
+    </script>
+
+</div>
+{/block}

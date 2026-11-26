@@ -1,0 +1,101 @@
+{extend name='main'}
+
+{block name="button"}
+
+{if auth("video/video_category_add")}<button data-modal='{:url("video_category_add")}' data-title="添加" class='layui-btn'>添加</button>{/if}
+
+{/block}
+
+{block name="content"}
+
+<div class="think-box-shadow">
+    <fieldset>
+        <legend>条件搜索</legend>
+        <form class="layui-form layui-form-pane form-search" action="{:request()->url()}" onsubmit="return false" method="get" autocomplete="off">
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-inline">
+                    <input name="name" value="{$Think.get.name|default=''}" placeholder="请输入名称" class="layui-input">
+                </div>
+            </div>   
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">创建时间</label>
+                <div class="layui-input-inline">
+                    <input data-date-range name="addtime" value="{$Think.get.addtime|default=''}" placeholder="请选择时间" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <button class="layui-btn layui-btn-primary"><i class="layui-icon">&#xe615;</i> 搜 索</button>
+                </div>
+            </div>
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <a data-dbclick class="layui-btn layui-btn-primary" data-title="重置" 
+                        data-open="{:url('')}">重置</a>
+                </div>
+            </div>
+        </form>
+    </fieldset>
+    <script>form.render()</script> 
+
+    <table class="layui-table margin-top-15" lay-skin="line">
+        {notempty name='list'}
+        <thead>
+            <tr>
+                <th lay-data="{field:'id'}" class='text-left nowrap'>配置ID</th>
+                <th lay-data="{field:'name'}" class='text-left nowrap'>名称[{$sys_lang}]</th> 
+                <th lay-data="{field:'pid'}" class='text-left nowrap'>父级ID</th> 
+                <th lay-data="{field:'sort'}" class='text-left nowrap'>排序</th> 
+                <th lay-data="{field:'status'}" class='text-left nowrap'>状态</th>
+                <th lay-data="{field:'edit',width:215,fixed: 'right'}" class='text-left nowrap'>操作</th>
+            </tr>
+        </thead>
+        {/notempty}
+        <tbody>
+            {foreach $list as $key=>$vo}
+            
+            <tr data-dbclick>
+                <td class='text-left'>
+                    {$vo.id}
+                </td>
+                <td class='text-left'>
+                    {$vo.name[$sys_lang] | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.pid}
+                </td>
+                <td class='text-left'>
+                    {$vo.sort}
+                </td>
+                <td class='text-left'>
+                    {$status_name[$vo.status] | default=""}
+                </td>
+                <td>
+                    <a data-dbclick class="layui-btn layui-btn-xs" data-title="编辑"
+                        data-modal='{:url("video_category_add")}?id={$vo.id}'>编辑</a>
+                </td>
+            </tr>
+            {/foreach}
+        </tbody>
+    </table>
+    {empty name='list'}<span class="notdata">没有记录哦</span>{else}{$pagehtml|raw|default=''}{/empty}
+
+    <script>
+        $(function () {
+            $('.layui-btn-xs').css('margin', 1)
+        })
+        var table = layui.table;
+        //转换静态表格
+        var limit = Number('{$Think.get.limit}');
+        if (limit == 0) limit = 20;
+        table.init('tab', {
+            cellMinWidth: 110,
+            skin: 'line,row',
+            size: 'lg',
+            limit: limit
+        });
+    </script>
+
+</div>
+{/block}

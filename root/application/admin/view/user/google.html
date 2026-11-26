@@ -1,0 +1,48 @@
+<form class="layui-form layui-card" action="{:request()->url()}" data-auto="true" method="post" autocomplete="off">
+
+    <div class="layui-card-body padding-left-40">
+ 
+        {if $vo.google_secret}
+            <h1> 删除谷歌验证码</h1> 
+        {else/}
+            <h1> 绑定谷歌验证码</h1> 
+        {/if}
+
+        {if $vo.google_secret}
+            <div class="layui-form-item">
+                <label class="relative block">
+                    <span class="color-green font-w7">请输入谷歌验证码解绑</span> 
+                    <input type="password" autofocus name="code" value=''  required placeholder="请输入谷歌验证码解绑" class="layui-input">
+                </label> 
+            </div>
+        {else/}
+            <div class="layui-form-item">
+                <label class="relative block">
+                    <span class="color-green font-w7">二维码</span> 
+                    <iframe src="{$vo.qrCodeUrl}" style="height: 300px;"></iframe>
+                </label> 
+            </div>
+            <div class="layui-form-item">
+                <label class="relative block">
+                    <span class="color-green font-w7">二维码密钥</span> 
+                    <input type="text"  value="{$vo.key}" readonly  class="layui-form-label">
+                </label> 
+            </div>
+            <div class="layui-form-item">
+                <label class="relative block">
+                    <span class="color-green font-w7">请输入谷歌验证码</span> 
+                    <input type="password" autofocus name="code" value=''  required placeholder="请输入谷歌验证码" class="layui-input">
+                </label> 
+            </div>
+        {/if} 
+    </div>
+
+    <div class="hr-line-dashed"></div>
+    {notempty name='vo.id'}<input type='hidden' value='{$vo.id}' name='id'>{/notempty}
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>提交</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-confirm="确定要取消编辑吗？" data-close>取消编辑</button>
+    </div>
+
+</form>

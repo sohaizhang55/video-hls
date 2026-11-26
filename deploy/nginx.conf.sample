@@ -1,0 +1,21 @@
+# video-hls nginx 配置样例
+# 把 /path/to/video-hls 换成项目实际路径；后台端口与 root/config/app.php 的 admin_port / admin_https_port 一致
+
+log_format video_hls_log '$remote_addr - $remote_user [$time_local] "$request" '
+    '$status $body_bytes_sent $request_time $http_user_agent';
+
+# HTTP 后台
+server {
+    listen 8080;
+    server_name _;
+    include /path/to/video-hls/deploy/nginx.site.common;
+}
+
+# HTTPS 后台（有证书时启用）
+# server {
+#     listen 8443 ssl;
+#     server_name your.domain.com;
+#     ssl_certificate     /path/to/fullchain.pem;
+#     ssl_certificate_key /path/to/privkey.pem;
+#     include /path/to/video-hls/deploy/nginx.site.common;
+# }

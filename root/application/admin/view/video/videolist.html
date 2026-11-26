@@ -1,0 +1,196 @@
+{extend name='main'}
+
+{block name="button"}
+
+<button data-open='{:url("video_adddd")}' data-title="地区" class='layui-btn'>地区</button>
+<button data-open='{:url("video_category")}' data-title="分类" class='layui-btn'>分类</button>
+<button data-modal='{:url("videolist_add")}' data-title="添加" class='layui-btn'>添加</button>
+
+{/block}
+
+{block name="content"}
+
+<div class="think-box-shadow">
+    <fieldset>
+        <legend>条件搜索</legend>
+        <form class="layui-form layui-form-pane form-search" action="{:request()->url()}" onsubmit="return false" method="get" autocomplete="off">
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">ID</label>
+                <div class="layui-input-inline">
+                    <input name="id" value="{$Think.get.id|default=''}" placeholder="ID" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-inline">
+                    <input name="name" value="{$Think.get.name|default=''}" placeholder="请输入名称" class="layui-input">
+                </div>
+            </div>   
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">创建时间</label>
+                <div class="layui-input-inline">
+                    <input data-date-range name="addtime" value="{$Think.get.addtime|default=''}" placeholder="请选择时间" class="layui-input">
+                </div>
+            </div> 
+
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">分类</label>
+                <div class="layui-input-inline">
+                    <select class="layui-select" name="type">
+                        <option value="">无</option>
+                        {foreach $videolist_type_name as $key => $vo} 
+                            <option value="{$key}" {if $Think.get.type == $key} selected {/if} >
+                                {$vo}</option>
+                        {/foreach}
+                    </select>
+                </div>
+            </div> 
+            
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">是否推荐</label>
+                <div class="layui-input-inline">
+                    <select class="layui-select" name="ishot">
+                        <option value="">无</option>
+                        {foreach :config("const.videolist_ishot_name") as $key => $vo} 
+                            <option value="{$key}" {if $Think.get.ishot == $key} selected {/if} >
+                                {$vo}</option>
+                        {/foreach}
+                    </select>
+                </div>
+            </div>  
+
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">语言</label>
+                <div class="layui-input-inline">
+                    <select class="layui-select" name="lang">
+                        <option value="">无</option>
+                        {foreach $lang_list as $key => $vo} 
+                            <option value="{$vo.value}" {if $Think.get.lang == $vo.value} selected {/if} >
+                                {$vo.value}</option>
+                        {/foreach}
+                    </select>
+                </div>
+            </div>  
+
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <select class="layui-select" name="status">
+                        <option value="">无</option>
+                        {foreach $status_name as $key => $vo} 
+                            <option value="{$key}" {if $Think.get.status == $key} selected {/if} >
+                                {$vo}</option>
+                        {/foreach}
+                    </select>
+                </div>
+            </div> 
+
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <button class="layui-btn layui-btn-primary"><i class="layui-icon">&#xe615;</i> 搜 索</button>
+                </div>
+            </div>
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <a data-dbclick class="layui-btn layui-btn-primary" data-title="重置" 
+                        data-open="{:url('')}">重置</a>
+                </div>
+            </div>
+        </form>
+    </fieldset>
+    <script>form.render()</script> 
+
+    <table class="layui-table margin-top-15" lay-skin="line">
+        {notempty name='list'}
+        <thead>
+            <tr>
+                <th lay-data="{field:'id'}" class='text-left nowrap'>配置ID</th>
+                <th lay-data="{field:'name'}" class='text-left nowrap'>名称</th>
+                <th lay-data="{field:'lx'}" class='text-left nowrap'>类型</th>
+                <th lay-data="{field:'type'}" class='text-left nowrap'>分类</th>
+                <th lay-data="{field:'adddd'}" class='text-left nowrap'>地区</th>
+                <th lay-data="{field:'yearq'}" class='text-left nowrap'>年份</th>
+                <th lay-data="{field:'img'}" class='text-left nowrap'>缩略图</th>
+                <th lay-data="{field:'ishot'}" class='text-left nowrap'>是否推荐</th>
+                <th lay-data="{field:'status'}" class='text-left nowrap'>状态</th>
+                <th lay-data="{field:'create_ts'}" class='text-left nowrap'>创建时间</th> 
+                <th lay-data="{field:'edit',width:215,fixed: 'right'}" class='text-left nowrap'>操作</th>
+            </tr>
+        </thead>
+        {/notempty}
+        <tbody>
+            {foreach $list as $key=>$vo}
+            
+            <tr data-dbclick>
+                <td class='text-left'>
+                    {$vo.id}
+                </td>
+                <td class='text-left'>
+                    {$vo.name | default=""}
+                </td>
+                <td class='text-left'>
+                    {$videolist_lx_name[$vo.lx] | default=""}
+                </td>
+                <td class='text-left'>
+                    {php}
+                    $type_name = [];
+                    foreach($videolist_type_name as $k1 => $k2) {
+                        if(in_array($k1 , $vo['type'])) $type_name[] = $k2;
+                    }
+                    echo implode(" , " , $type_name);
+                    {/php}
+                </td>
+                <td class='text-left'>
+                    {php}
+                    $addd_name = [];
+                    foreach($videolist_adddd_name as $k1 => $k2) {
+                        if(in_array($k1 , $vo['adddd'])) $addd_name[] = $k2;
+                    }
+                    echo implode(" , " , $addd_name);
+                    {/php}
+                </td>
+                <td class='text-left'>
+                    {$vo.yearq}
+                </td>
+                <td class='text-left'>
+                    <img alt="icon" data-tips-image style="height:auto;max-height:42px;min-width:42px" src="{:get_filesystem_domain()}{$vo.img}"/>
+                </td>
+                <td class='text-left'>
+                    {$videolist_ishot_name[$vo.ishot] | default=""}
+                </td>
+                <td class='text-left'>
+                    {$status_name[$vo.status] | default=""}
+                </td>
+                <td class='text-left'>
+                    {$vo.createtime|format_datetime}
+                </td>
+                <td>
+                    <a data-dbclick class="layui-btn layui-btn-xs" data-title="编辑"
+                        data-modal='{:url("videolist_add")}?id={$vo.id}'>编辑</a>
+                    <a data-dbclick class="layui-btn layui-bg-blue layui-btn-xs" data-title="影片"
+                        data-open='{:url("video")}?pid={$vo.id}'>影片</a>
+                </td>
+            </tr>
+            {/foreach}
+        </tbody>
+    </table>
+    {empty name='list'}<span class="notdata">没有记录哦</span>{else}{$pagehtml|raw|default=''}{/empty}
+
+    <script>
+        $(function () {
+            $('.layui-btn-xs').css('margin', 1)
+        })
+        var table = layui.table;
+        //转换静态表格
+        var limit = Number('{$Think.get.limit}');
+        if (limit == 0) limit = 20;
+        table.init('tab', {
+            cellMinWidth: 110,
+            skin: 'line,row',
+            size: 'lg',
+            limit: limit
+        });
+    </script>
+
+</div>
+{/block}

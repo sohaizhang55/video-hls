@@ -1,0 +1,122 @@
+{extend name='main'}
+
+{block name="button"}
+
+{if auth("video/task_m3u8_config")}
+<button data-open='{:url("video/task_m3u8_config")}' data-title="转码配置" class='layui-btn'>转码配置</button>
+{/if}
+
+{/block}
+
+{block name="content"}
+
+<div class="think-box-shadow">
+    <fieldset>
+        <legend>条件搜索</legend>
+        <form class="layui-form layui-form-pane form-search" action="{:request()->url()}" onsubmit="return false" method="get" autocomplete="off">
+
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">ID</label>
+                <div class="layui-input-inline">
+                    <input name="id" value="{$Think.get.id|default=''}" placeholder="ID" class="layui-input">
+                </div>
+            </div>  
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">OID</label>
+                <div class="layui-input-inline">
+                    <input name="oid" value="{$Think.get.oid|default=''}" placeholder="OID" class="layui-input">
+                </div>
+            </div> 
+            <div class="layui-form-item layui-inline">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-inline">
+                    <select class="layui-select" name="status">
+                        <option value=""></option>
+                        {foreach :config("const.task_m3u8_status_name") as $k=>$v}
+                        <option value="{$k}" {$k == $Think.get.status ? 'selected' : ""}>{$v}</option>
+                        {/foreach}
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <button class="layui-btn layui-btn-primary"><i class="layui-icon">&#xe615;</i> 搜 索</button>
+                </div>
+            </div>
+            <div class="layui-form-item layui-inline">
+                <div class="layui-input-inline-btn">
+                    <a data-dbclick class="layui-btn layui-btn-primary" data-title="重置" 
+                        data-open="{:url('')}">重置</a>
+                </div>
+            </div>
+        </form>
+    </fieldset>
+    <script>form.render()</script> 
+
+    <table class="layui-table margin-top-15" lay-filter="tab" lay-skin="line">
+        {notempty name='list'}
+        <thead>
+            <tr>
+                <th lay-data="{field:'id'}" class='text-left nowrap'>ID</th>
+                <th lay-data="{field:'oname'}" class='text-left nowrap'>名称</th> 
+                <th lay-data="{field:'mode'}" class='text-left nowrap'>模式</th>
+                <th lay-data="{field:'status'}" class='text-left nowrap'>状态</th> 
+                <th lay-data="{field:'type'}" class='text-left nowrap'>类型</th> 
+                <th lay-data="{field:'oid'}" class='text-left nowrap'>OID</th> 
+                <th lay-data="{field:'cost_time'}" class='text-left nowrap'>解码用时(秒)</th> 
+                <th lay-data="{field:'ori_path'}" class='text-left nowrap'>原始路径</th> 
+                <th lay-data="{field:'path'}" class='text-left nowrap'>解码后路径</th> 
+                <th lay-data="{field:'addtime'}" class='text-left nowrap'>创建于</th> 
+                <th lay-data="{field:'temp_path'}" class='text-left nowrap'>临时路径</th>
+                <th lay-data="{field:'job_id'}" class='text-left nowrap'>任务ID</th>
+                <th lay-data="{field:'remark'}" class='text-left nowrap'>留言</th>
+                <th lay-data="{field:'edit',width:100,fixed: 'right'}" class='text-left nowrap'>操作</th>  
+            </tr>
+        </thead>
+        {/notempty}
+        <tbody>
+            {foreach $list as $key=>$vo}
+            
+            <tr data-dbclick>
+                <td class='text-left nowrap'> {$vo.id}</td>  
+                <td class='text-left nowrap'> {$vo.oname}</td>  
+                <td class='text-left nowrap'> {$mode_name[$vo.mode] | default=""}</td>  
+                <td class='text-left nowrap'> {$status_name[$vo.status] | default=""}</td>  
+                <td class='text-left nowrap'> {$type_name[$vo.type] | default=""}</td>  
+                <td class='text-left nowrap'> {$vo.oid}</td>  
+                <td class='text-left nowrap'> {$vo.cost_time}</td>  
+                <td class='text-left nowrap'> {$vo.ori_path}</td>  
+                <td class='text-left nowrap'> {$vo.path}</td>  
+                <td class='text-left nowrap'> {$vo.addtime|format_datetime}</td>  
+                <td class='text-left nowrap'> {$vo.temp_path}</td>  
+                <td class='text-left nowrap'> {$vo.job_id}</td>  
+                <td class='text-left nowrap'> {$vo.remark}</td> 
+                <td>
+                    {if auth("task_m3u8_redo")} 
+                        <a data-dbclick class="layui-btn layui-btn-xs" data-title="重置" data-modal='{:url("task_m3u8_redo")}?id={$vo.id}'>重置</a>
+                    {/if}
+                </td>
+            </tr>
+            {/foreach}
+        </tbody>
+    </table>
+    {empty name='list'}<span class="notdata">没有记录哦</span>{else}{$pagehtml|raw|default=''}{/empty}
+
+    <script>
+        $(function () {
+            $('.layui-btn-xs').css('margin', 1)
+        })
+        var table = layui.table;
+        //转换静态表格
+        var limit = Number('{$Think.get.limit}');
+        if (limit == 0) limit = 20;
+        table.init('tab', {
+            cellMinWidth: 110,
+            skin: 'line,row',
+            size: 'lg',
+            limit: limit
+        });
+    </script>
+
+</div>
+{/block}

@@ -1,0 +1,112 @@
+{extend name='main'}
+
+{block name="content"}
+
+
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md6">
+        <form onsubmit="return false" data-auto="true" action="{:url()}" method="post" class='layui-form layui-card'
+            autocomplete="off">
+            <div class="layui-card-header">全局配置</div>
+            <div class="layui-card-body padding-left-40">
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">模式</span>
+                    <div class="relative block">
+                        {foreach :config("const.task_m3u8_mode_name") as $key => $val}
+                        <label class="think-radio">
+                            <input {if sysconf('task_m3u8_mode') == $key} checked {/if} type="radio" name="task_m3u8_mode" value="{$key}" lay-ignore>
+                            {$val}
+                        </label>
+                        {/foreach}
+                    </div>
+                </div>
+
+                <input type="hidden" name="type" value="common">
+
+                <div class="hr-line-dashed"></div>
+
+                <div class="layui-form-item text-center">
+                    <button class="layui-btn" type="submit">保存配置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="layui-col-md6">
+        <form onsubmit="return false" data-auto="true" action="{:url()}" method="post" class='layui-form layui-card'
+            autocomplete="off">
+            <div class="layui-card-header">阿里云MTS配置</div>
+            <div class="layui-card-body padding-left-40">
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">地区ID</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_region_id" value="{:sysconf('aliyun_mts_region_id')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">Access Key ID</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_access_key_id" value="{:sysconf('aliyun_mts_access_key_id')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">Access Key Secret</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_access_key_secret" value="{:sysconf('aliyun_mts_access_key_secret')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">Endpoint</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_endpoint" value="{:sysconf('aliyun_mts_endpoint')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">Bucket</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_bucket" value="{:sysconf('aliyun_mts_bucket')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">模板ID</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_template_group_id" value="{:sysconf('aliyun_mts_template_group_id')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">通道ID[Pipeline]</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_pipeline_id" value="{:sysconf('aliyun_mts_pipeline_id')}" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">自定义域名</span>
+                    <div class="relative block">
+                        <input type="text" name="aliyun_mts_custom_cdn_domain" value="{:sysconf('aliyun_mts_custom_cdn_domain')}" class="layui-input">
+                    </div>
+                </div>
+
+                <input type="hidden" name="type" value="aliyun_mts">
+
+                <div class="hr-line-dashed"></div>
+
+                <div class="layui-form-item text-center">
+                    <button class="layui-btn" type="submit">保存配置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+<script>window.form.render(); </script>
+
+{/block}

@@ -1,0 +1,119 @@
+<form class="layui-form layui-card" action="{:request()->url()}" data-auto="true" method="post" autocomplete="off">
+    <div class="layui-card-body">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">视频ID</label>
+            <div class="layui-input-block">
+               <input type="text" name="pid" value="{$pid}" class="layui-input" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">视频名称</label>
+            <div class="layui-input-block">
+               <input type="text" name="pname" value="{$pname}" class="layui-input" disabled>
+            </div>
+        </div>
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">名称</label>
+            <div class="layui-input-block">
+                <input name="name" required value="{:array_val($row, 'name')}" placeholder="名称" class="layui-input">
+            </div>
+        </div> 
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">缩略图</label>
+            <div class="layui-input-block">
+                <input type="text" name="img" onchange="$(this).nextAll('img').first().attr('src', this.dataset.fullurl)" value="{$row['img'] | default=''}" class="layui-input margin-bottom-10">
+                <img alt="icon" data-tips-image style="height:auto;max-height:82px;min-width:82px" src="{:get_filesystem_domain()}{$row['img'] | default=''}"/>
+                <a class="margin-left-10" data-file="btn" data-type="ico,png,jpg,jpeg" data-field="img">上传图片</a>
+             </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label label-required">权重</label>
+            <div class="layui-input-block">
+                <input name="weigh" required value="{:array_val($row, 'weigh')}" placeholder="权重" class="layui-input">
+            </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">视频URL</label>
+            <div class="layui-input-block">
+                <input type="text" name="videourl" value="{$row['videourl']| default=''}" class="layui-input margin-bottom-10">
+                <span class="help-block">支持格式:mp4</span><br>
+                <span class="help-block">最大上传大小: {$uploadMaxFilesize} | MemoryLimit: {$memoryLimit} | PostMaxSize: {$postMaxSize} | maxExecutionTime: {$maxExecutionTime} sec</span><br>
+                <!-- <img alt="icon" data-tips-image style="height:auto;max-height:82px;min-width:82px" src="{:get_filesystem_domain()}{$row['videourl'] | default=''}"/> -->
+                <a class="layui-btn" data-file="btn" data-type="mp4" data-field="videourl">上传</a>
+             </div>
+        </div> 
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">视频m3u8格式链接</label>
+            <div class="layui-input-block">
+                <input type="text" disabled value="{$row['m3u8_url'] | default=''}" class="layui-input margin-bottom-10 bg-grey">
+                <span class="help-block">mp4格式上传后会自动生成m3u8文件</span>
+             </div>
+        </div> 
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">内容</label>
+            <div class="layui-input-block">
+                <textarea name="info" cols="30" rows="10" placeholder="请输入内容"
+                class="layui-textarea cke">{$row.info | default=''}</textarea>
+            </div>
+        </div>
+
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <select name='status' class='layui-select full-width' required lay-ignore>
+                    {foreach $status_name as $key => $vo} 
+                        <option value="{$key}" {if array_val($row, 'status')== $key} selected {/if} >
+                            {$vo}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">语言</label>
+            <div class="layui-input-block">
+                <select name='lang' class='layui-select full-width' required lay-ignore>
+                    {foreach $langlist as $key => $vo}
+                    <option value="{$vo['value']}" {if array_val($row, 'lang' , $default_lang)== $vo['value']} selected {/if}>{$vo.value}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        {:token()}
+        <input type="hidden" name="id" value="{:array_val($row, 'id')}"></input>
+
+    </div>
+
+    <div class="hr-line-dashed"></div>
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>提交</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-close>取消</button>
+    </div>
+
+    <script>window.form.render();</script>
+
+</form>
+<script>
+    require(['ckeditor' , 'angular'] , function(){
+
+        var allEditors = document.querySelectorAll('.cke');
+
+        for (var i = 0; i < allEditors.length; ++i) {
+            window.createEditor(allEditors[i] ,{height:180});
+        }
+
+    });
+</script>

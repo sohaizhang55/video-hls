@@ -1,0 +1,40 @@
+charset utf-8;
+
+index index.html index.php;
+root  /path/to/video-hls/root/public;
+
+error_log  /path/to/video-hls/logs/nginx_error.log;
+access_log /path/to/video-hls/logs/nginx_access.log video_hls_log;
+
+# 上传的原始视频可能很大，按需调整（同时调大 php.ini 的 upload_max_filesize / post_max_size）
+client_max_body_size 2048m;
+
+# 静态文件直接返回，其余交给 ThinkPHP 入口
+if (!-e $request_filename) {
+    rewrite ^(.*)$ /index.php?s=/$1 last;
+}
+
+# 静态与上传目录里禁止执行脚本、禁止直接访问 html
+location ~* /(static|upload)/.*\.(php|html)(/|$) {
+    deny all;
+}
+
+# 转码产物（m3u8 / ts）与图片允许跨域，方便前端播放器直接拉流
+location ~* /(static|upload|first_frame)/ {
+    add_header Access-Control-Allow-Origin *;
+    add_header Access-Control-Allow-Methods 'GET, OPTIONS';
+    location ~ .*\.(gif|jpg|jpeg|png)$ { expires 30d; }
+    location ~ .*\.(js|css)$          { expires 12h; }
+    location ~ .*\.m3u8$              { add_header Cache-Control no-cache; add_header Access-Control-Allow-Origin *; }
+}
+
+location ~ \.php$ {
+    deny all;
+}
+
+location = /index.php {
+    fastcgi_pass  unix:/tmp/php-cgi.sock;
+    fastcgi_index index.php;
+    include fastcgi.conf;
+    include pathinfo.conf;
+}
