@@ -29,6 +29,11 @@ return [
     'use_cookies'   =>1,
     'auto_start'    => 1,
     'type' => 'redis',
+    // 连接信息复用 config/app.php 的 redis 配置，和 redis_client() 保持一致。
+    // 能读到是因为 ThinkPHP 按文件名顺序加载配置，app.php 在 session.php 之前
+    'host'         => config('app.redis.host'),
+    'port'         => config('app.redis.port'),
+    'password'     => config('app.redis.password'),
     'select'       => 1, // 操作库
     'session_name' => $project . '_sess_', // sessionkey前缀
 
