@@ -28,3 +28,6 @@ Workerman/config.php
 workerman.log
 .DS_Store
 root/public/uploads.zip
+
+# docker compose 的环境变量（含密码）
+.env

@@ -1,0 +1,36 @@
+# docker/php/Dockerfile 专用的忽略规则。
+# 文件名必须是「Dockerfile 文件名 + .dockerignore」并和 Dockerfile 放在一起，BuildKit 才会使用；
+# 放在别的目录或改成别的名字，Docker 会直接无视，也不会报错。
+#
+# 构建上下文是仓库根目录，docker build 会把整个目录发给 Docker 引擎。
+# 这里列出的文件不会被发送：构建更快，也不会把不该进镜像的东西打包进去。
+# 注意：下面的路径是相对构建上下文（仓库根目录）写的，不是相对这个文件所在的目录。
+
+# 版本控制、编辑器文件
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+# 运行时产生的文件（日志、缓存、上传的视频、转码产物）
+logs/
+root/runtime/
+root/public/upload/
+root/public/uploads/
+root/public/first_frame/
+
+# 本地配置（含密码），配置在容器启动时注入，不打进镜像
+root/config/app.php
+root/config/database.php
+root/config/log.php
+root/config/key.php
+root/public/.user.ini
+tools/conf.py
+
+# 镜像里用不到的
+# （docker/ 不能排除：之后 Dockerfile 要 COPY docker/php/ 下的 ini 文件）
+sql/
+deploy/
+*.md
+**/*.pyc
