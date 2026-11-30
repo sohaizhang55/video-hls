@@ -344,7 +344,9 @@ class Video extends Base
                             "type" => 1,
                             "oid" => $id,
                             "addtime" => time(),
-                            "mode" => sysconf('task_m3u8_mode')
+                            "mode" => sysconf('task_m3u8_mode'),
+                            // 码率档位在建任务时定下来，之后改后台默认值不影响已排队的任务
+                            "abr_levels" => sysconf('task_m3u8_abr_levels'),
                         ]);
                     }
                    
@@ -359,7 +361,9 @@ class Video extends Base
                             "type" => 1,
                             "oid" => $id,
                             "addtime" => time(),
-                            "mode" => sysconf('task_m3u8_mode')
+                            "mode" => sysconf('task_m3u8_mode'),
+                            // 码率档位在建任务时定下来，之后改后台默认值不影响已排队的任务
+                            "abr_levels" => sysconf('task_m3u8_abr_levels'),
                         ]);
                     }
     
@@ -425,16 +429,39 @@ class Video extends Base
             $row["oname"] = $oname;
         }
 
-        $this->assign("mode_name", config("const.task_m3u8_mode_name"));  
-        $this->assign("status_name", config("const.task_m3u8_status_name"));   
+        $this->assign("mode_name", config("const.task_m3u8_mode_name"));
+        $this->assign("status_name", config("const.task_m3u8_status_name"));
         $this->assign("type_name", config("const.task_m3u8_type_name"));    
         return $this->fetch('', $result);
 
     }
 
+    /**
+     * 重置任务重新转码，可以重新选择码率
+     *
+     * 转码完成后原片会被清理（delete_ori_path），本机原片不在了就重转不了，直接拒绝；
+     * 原片是 http(s) 地址的不会被清理，可以重置。
+     */
     public function task_m3u8_redo() {
 
-        $id = input("id" , 0);
+        $id = input("id/d" , 0);
+        $row = DB::table('task_m3u8')->where("id" , $id)->find();
+        if (!$row) {
+            $this->error("任务不存在");
+        }
+
+        $isRemote = filter_var($row["ori_path"], FILTER_VALIDATE_URL);
+        if (!$isRemote && !is_file(env('root_path') . "public" . $row["ori_path"])) {
+            $this->error("原始视频已被清理，无法重新转码，请在剧集里重新上传视频");
+        }
+
+        if ($this->request->isGet()) {
+            $this->assign("vo", $row);
+            $this->assign("abr_supported", implode(',', array_keys(hls_abr_bitrates())));
+            return $this->fetch();
+        }
+
+        $abrLevels = $this->abr_levels_input(input("abr_levels", ""));
 
         DB::table('task_m3u8')
         ->where("id" , $id)
@@ -444,11 +471,23 @@ class Video extends Base
             "temp_path" => "",
             "remark" => "",
             "cost_time" => 0,
-
+            "abr_levels" => $abrLevels,
         ]);
 
-        $this->success("操作成功"); 
+        $this->success("操作成功", "");
 
+    }
+
+    /**
+     * 校验并整理表单里填的码率档位，如 "1080，720 480" → "480,720,1080"；空 = 单码率
+     * 填了不支持的档位直接报错，不要等到转码时才失败
+     */
+    private function abr_levels_input($value) {
+        try {
+            return implode(',', parse_abr_levels($value));
+        } catch (\Exception $e) {
+            $this->error($e->getMessage());
+        }
     }
 
     public function video_adddd() {
@@ -523,6 +562,9 @@ class Video extends Base
 
             switch($type) {
                 case "common":
+                    if (isset($post['task_m3u8_abr_levels'])) {
+                        $post['task_m3u8_abr_levels'] = $this->abr_levels_input($post['task_m3u8_abr_levels']);
+                    }
                     if($post['task_m3u8_mode'] == 2) {
                         $config = [
                             'aliyun_mts_region_id',

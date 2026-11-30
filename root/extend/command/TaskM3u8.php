@@ -58,7 +58,7 @@ class TaskM3u8 extends BaseCmd
 
             $update = [];
             if ($mode == 1) {
-                $ret = $this->local_convert($inputFile);
+                $ret = $this->local_convert($inputFile, $row["abr_levels"]);
 
                 $update = [
                     "status" => 3,
@@ -95,8 +95,11 @@ class TaskM3u8 extends BaseCmd
 
     /**
      * 本机解码
+     *
+     * @param string $inputFile 原始视频
+     * @param string $abrLevels 多码率档位，如 "480,720,1080"，空 = 单码率（任务的 abr_levels 字段，建任务时定下来）
      */
-    private function local_convert($inputFile)
+    private function local_convert($inputFile, $abrLevels = '')
     {
 
         // 非完整url - 为本地
@@ -121,7 +124,10 @@ class TaskM3u8 extends BaseCmd
 
         $temp_folder .= $temp_filename;
 
-        $return = convert_mp42hls($inputFile, $temp_folder);
+        $levels = parse_abr_levels($abrLevels);
+        $return = $levels
+            ? convert_mp42hls_abr($inputFile, $temp_folder, $levels)
+            : convert_mp42hls($inputFile, $temp_folder);
 
         if (!($return === 0)) {
             throw new Exception('转换失败，请检查输入文件和输出文件夹路径，以及 FFmpeg 是否正确安装。');
@@ -354,7 +360,6 @@ class TaskM3u8 extends BaseCmd
         }
         $folder = dirname($file);
         $m3u8Name = basename($file);
-        $prefix = pathinfo($file, PATHINFO_FILENAME);
         $storage = sysconf('storage_type') ?: 'local';
 
         Db::name('task_m3u8')->where('id', "eq", $row["id"])->update([
@@ -370,12 +375,11 @@ class TaskM3u8 extends BaseCmd
 
                 $filePath = $folder . '/' . $f;
 
-                // 只传本任务的产物：播放列表本身 + 同名前缀的分片（见 convert_mp42hls 的命名规则）
-                $isPlaylist = ($f === $m3u8Name);
-                $isSegment = (strpos($f, $prefix . '_') === 0 && preg_match('/\.ts$/', $f));
-                if (!is_file($filePath) || (!$isPlaylist && !$isSegment)) {
+                // 只传本任务的产物，同目录下可能还有别的视频的转码文件
+                if (!is_file($filePath) || !$this->is_task_output($f, $m3u8Name)) {
                     continue;
                 }
+                $isPlaylist = ($f === $m3u8Name);
 
                 $dirname = basename(dirname($filePath));
                 $path = "m3u8/{$dirname}/";
@@ -485,9 +489,8 @@ class TaskM3u8 extends BaseCmd
                 // 本地转码：m3u8 与分片已上传到 OSS，删掉本机的临时产物
                 $m3u8 = App::getRootPath() . "public" . $row["temp_path"];
                 $folder = dirname($m3u8);
-                $prefix = pathinfo($m3u8, PATHINFO_FILENAME);
                 foreach (is_dir($folder) ? scandir($folder) : [] as $f) {
-                    if ($f === basename($m3u8) || (strpos($f, $prefix . '_') === 0 && preg_match('/\.ts$/', $f))) {
+                    if ($this->is_task_output($f, basename($m3u8))) {
                         $this->handle_delete_ori_path($folder . '/' . $f);
                     }
                 }
@@ -501,6 +504,24 @@ class TaskM3u8 extends BaseCmd
     }
 
   
+    /**
+     * 是否是这个任务转码出来的文件（命名规则见 common.php 的 convert_mp42hls / convert_mp42hls_abr）
+     *
+     *   abc.m3u8                           播放列表（多码率时是主播放列表）
+     *   abc_000.ts                         单码率的分片
+     *   abc_720p.m3u8、abc_720p_000.ts     多码率各档的播放列表和分片
+     *
+     * @param string $file     文件名
+     * @param string $m3u8Name 任务的播放列表文件名，如 abc.m3u8
+     */
+    private function is_task_output($file, $m3u8Name) {
+        if ($file === $m3u8Name) {
+            return true;
+        }
+        $prefix = pathinfo($m3u8Name, PATHINFO_FILENAME);
+        return strpos($file, $prefix . '_') === 0 && preg_match('/\.(ts|m3u8)$/', $file);
+    }
+
     public function handle_delete_ori_path($path) {
 
         if(file_exists($path)) {

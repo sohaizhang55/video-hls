@@ -60,6 +60,7 @@
                 <th lay-data="{field:'id'}" class='text-left nowrap'>ID</th>
                 <th lay-data="{field:'oname'}" class='text-left nowrap'>名称</th> 
                 <th lay-data="{field:'mode'}" class='text-left nowrap'>模式</th>
+                <th lay-data="{field:'abr'}" class='text-left nowrap'>码率</th>
                 <th lay-data="{field:'status'}" class='text-left nowrap'>状态</th> 
                 <th lay-data="{field:'type'}" class='text-left nowrap'>类型</th> 
                 <th lay-data="{field:'oid'}" class='text-left nowrap'>OID</th> 
@@ -80,7 +81,8 @@
             <tr data-dbclick>
                 <td class='text-left nowrap'> {$vo.id}</td>  
                 <td class='text-left nowrap'> {$vo.oname}</td>  
-                <td class='text-left nowrap'> {$mode_name[$vo.mode] | default=""}</td>  
+                <td class='text-left nowrap'> {$mode_name[$vo.mode] | default=""}</td>
+                <td class='text-left nowrap'> {if $vo.mode != 1}-{elseif $vo.abr_levels}{$vo.abr_levels}{else}单码率{/if}</td>
                 <td class='text-left nowrap'> {$status_name[$vo.status] | default=""}</td>  
                 <td class='text-left nowrap'> {$type_name[$vo.type] | default=""}</td>  
                 <td class='text-left nowrap'> {$vo.oid}</td>  

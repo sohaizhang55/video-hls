@@ -1,0 +1,30 @@
+<form class="layui-form layui-card" action="{:request()->url()}" data-auto="true" method="post" autocomplete="off">
+
+    <div class="layui-card-body padding-left-40">
+
+        <div class="layui-form-item">
+            <span class="color-green font-w7">原始视频</span>
+            <div class="relative block">
+                <input disabled value='{$vo.ori_path}' class="layui-input layui-bg-gray">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <span class="color-green font-w7">码率档位</span>
+            <div class="relative block">
+                <input type="text" name="abr_levels" value="{$vo.abr_levels}" placeholder="如 480,720,1080，留空为单码率" class="layui-input">
+            </div>
+            <p class="help-block">默认是这个任务上次用的档位。按视频短边填写，可选 {$abr_supported}；留空为单码率。只对本地转码生效</p>
+        </div>
+
+    </div>
+
+    <div class="hr-line-dashed"></div>
+    <input type='hidden' value='{$vo.id}' name='id'>
+
+    <div class="layui-form-item text-center">
+        <button class="layui-btn" type='submit'>重新转码</button>
+        <button class="layui-btn layui-btn-danger" type='button' data-confirm="确定要取消吗？" data-close>取消</button>
+    </div>
+
+</form>

@@ -21,6 +21,17 @@
                     </div>
                 </div>
 
+                <div class="layui-form-item">
+                    <span class="color-green font-w7">新任务默认码率档位</span>
+                    <div class="relative block">
+                        <input type="text" name="task_m3u8_abr_levels" value="{:sysconf('task_m3u8_abr_levels')}"
+                               placeholder="如 480,720,1080，留空为单码率" class="layui-input">
+                    </div>
+                    <p class="help-block">按视频短边填写，逗号分隔，可选 {:implode(',', array_keys(hls_abr_bitrates()))}；留空为单码率。
+                        建任务时记到任务上，修改后只影响之后新建的任务，失败任务可以在任务列表「重置」时另填。
+                        只对本地转码生效；高于原片的档位会跳过（不放大）；档位越多转码越慢</p>
+                </div>
+
                 <input type="hidden" name="type" value="common">
 
                 <div class="hr-line-dashed"></div>
